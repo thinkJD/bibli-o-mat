@@ -6,7 +6,7 @@ RUN mkdir /usr/app /usr/app/data
 WORKDIR /usr/app
 
 COPY . .
-RUN poetry install --no-dev
+RUN poetry install --without dev
 
 ENTRYPOINT [ "poetry", "run", "bibli-o-mat" ]
 

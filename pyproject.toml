@@ -11,18 +11,16 @@ bibli-o-mat = "bibli_o_mat.main:app"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-requests = "^2.28.2"
-typer = "^0.7.0"
-tinydb = "^4.7.1"
-mailtrap = "^2.0.0"
-rich = "^13.3.4"
-
-[tool.poetry.dev-dependencies]
-pytest = "^7.0.0"
+requests = "^2.34.2"
+typer = "^0.29.4"
+tinydb = "^4.9.0"
+mailtrap = "^3.2.1"
+rich = "^15.0.0"
 
 [tool.poetry.group.dev.dependencies]
-typer-cli = "^0.0.13"
-autopep8 = "^2.0.2"
+typer-cli = "^0.24.0"
+autopep8 = "^2.3.2"
+pytest = "^9.2.0"
 
 [build-system]
 requires = ["poetry-core"]
