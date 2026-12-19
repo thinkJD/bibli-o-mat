@@ -15,7 +15,7 @@
       {
         packages.default = python.pkgs.buildPythonApplication {
           pname = "bibli-o-mat";
-          version = "0.2.1";
+          version = (builtins.fromTOML (builtins.readFile ./pyproject.toml)).project.version;
           pyproject = true;
           src = self;
           build-system = [ python.pkgs.hatchling ];
