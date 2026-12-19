@@ -1,27 +1,29 @@
-[tool.poetry]
+[project]
 name = "bibli-o-mat"
 version = "0.2.1"
 description = ""
-authors = ["thinkJD <jd.georgens@gmail.com>"]
+authors = [{ name = "thinkJD", email = "jd.georgens@gmail.com" }]
 readme = "README.md"
-packages = [{include = "bibli_o_mat"}]
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31",
+    "typer>=0.15",
+    "tinydb>=4.8",
+    "rich>=13.7",
+]
 
-[tool.poetry.scripts]
+[project.scripts]
 bibli-o-mat = "bibli_o_mat.main:app"
 
-[tool.poetry.dependencies]
-python = "^3.11"
-requests = "^2.34.2"
-typer = "^0.29.4"
-tinydb = "^4.9.0"
-mailtrap = "^3.2.1"
-rich = "^15.0.0"
-
-[tool.poetry.group.dev.dependencies]
-typer-cli = "^0.24.0"
-autopep8 = "^2.3.2"
-pytest = "^9.2.0"
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "autopep8>=2.3.2",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bibli_o_mat"]

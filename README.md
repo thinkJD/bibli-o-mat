@@ -6,14 +6,14 @@ Der bibli-o-mat löst dieses Problem.
 
 ## Wie denn?
 
-Drei Tage vor dem Fälligkeitsdatum (das ist ein Tag bevor die Bücherei sich meldet) werden alle fälligen Medien verlängert. Im Anschluss wird eine Auflistung der verlängerten Medien sowie einigen weiteren Infos an die hinterlegte Email Adresse geschickt.
+Drei Tage vor dem Fälligkeitsdatum (das ist ein Tag bevor die Bücherei sich meldet) werden alle fälligen Medien verlängert. Im Anschluss wird eine Auflistung der verlängerten Medien sowie einigen weiteren Infos als Push-Nachricht über ntfy.sh verschickt.
 
 Da nicht jeder mit diesem Problem auch die Möglichkeit hat einen Rechner zu betreiben auf dem bibli-o-mat regelmäßig läuft, kann der bibli-o-mat mehrere Accounts gleichzeitig verwalten. So sind Freunde und Bekannte auch gleich mit dabei.
 
 ## Was brauche ich dafür?
 * Einen Bibliotheksausweis bei einer der folgenden Büchereien:  
   https://metropol-mediensuche.de/libraries
-* Einen Mailtrap Account mit eigener Domain und bestandenem DKIM Check
+* Ein ntfy.sh Topic, dessen URL in der Umgebungsvariable `NTFY_URL` hinterlegt ist (z.B. `https://ntfy.sh/mein-topic`)
 
 # CLI
 
@@ -148,7 +148,7 @@ $ list-users [OPTIONS]
 
 ## `renew`
 
-Auto renew all due renewable media of all and send a info mail.
+Auto renew all due renewable media of all and send a ntfy notification.
 
 Args:
     user_name (str): Name of the user (the first parameter of add-user)

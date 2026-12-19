@@ -1,13 +1,13 @@
-FROM python:3.11-slim as base
+FROM python:3.14-slim AS base
 
-RUN pip install poetry
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 RUN mkdir /usr/app /usr/app/data
 WORKDIR /usr/app
 
 COPY . .
-RUN poetry install --without dev
+RUN uv sync --frozen --no-dev
 
-ENTRYPOINT [ "poetry", "run", "bibli-o-mat" ]
+ENTRYPOINT [ "uv", "run", "--no-sync", "bibli-o-mat" ]
 
 CMD [ "--help" ]

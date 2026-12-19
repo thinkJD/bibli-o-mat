@@ -1,0 +1,31 @@
+{
+  description = "bibli-o-mat";
+
+  inputs = {
+    flake-utils.url = "github:numtide/flake-utils";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = { self, nixpkgs, flake-utils }:
+    flake-utils.lib.eachDefaultSystem (system:
+      let
+        pkgs = nixpkgs.legacyPackages.${system};
+        python = pkgs.python3;
+      in
+      {
+        packages.default = python.pkgs.buildPythonApplication {
+          pname = "bibli-o-mat";
+          version = "0.2.1";
+          pyproject = true;
+          src = self;
+          build-system = [ python.pkgs.hatchling ];
+          dependencies = with python.pkgs; [ requests typer tinydb rich ];
+          pythonImportsCheck = [ "bibli_o_mat.send_mail" ];
+          meta.mainProgram = "bibli-o-mat";
+        };
+
+        devShells.default = pkgs.mkShell {
+          packages = [ python pkgs.uv ];
+        };
+      });
+}

@@ -1,36 +1,43 @@
-import mailtrap as mt
+import requests
 
 
-class SendMail():
-    def __init__(self, api_token) -> None:
-        self.client = mt.MailtrapClient(token=api_token)
-        self.headers = {
-            "Authorization": f"Bearer {api_token}",
-            "Content-Type": "application/json"
-        }
+class SendNotification():
+    def __init__(self, ntfy_url: str) -> None:
+        self.ntfy_url = ntfy_url
 
-    def render_mail(self, to_address: str, mediums: list, account_info: dict):
-        # build table
+    def send_notification(
+            self,
+            user_name: str,
+            mediums: list,
+            account_info: dict):
+        message = self.render_message(mediums, account_info)
+        response = requests.post(
+            self.ntfy_url,
+            data=message.encode('utf-8'),
+            headers={
+                'Title': f'bibli-o-mat hat Geld gespart ({user_name})',
+                'Tags': 'books,robot',
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        print('Notification sent for', user_name)
+
+    def render_message(self, mediums: list, account_info: dict):
         table = ""
         for medium in mediums:
-            row = f"📅 {medium['deadline']} 📗 {medium['title']}\n  Author: {medium['author']}\n  Format: {medium['format']}\n\n"
-            table += row
+            table += f"📅 {medium['deadline']} 📗 {medium['title']}\n"
+            table += f"  Author: {medium['author']}\n"
+            table += f"  Format: {medium['format']}\n\n"
 
         cost_saved = len(mediums) * 2
 
-        mail = mt.Mail(
-            sender=mt.Address(email="bibli-o-mat@thinkjd.de",
-                              name="Bibli-o-mat"),
-            to=[mt.Address(email=f"{to_address}")],
-            subject=f"bibli-o-mat hat Geld gespart!",
-            text=f"""
-Beep Boop 🤖
+        return f"""Beep Boop 🤖
 
 Ich war fleißig, dass Du es nicht sein musst.
 Mit Freude habe ich folgende Medien verlängert:
 
-{table}
-Du musst nicht zur Bibliothek und musst keine
+{table}Du musst nicht zur Bibliothek und musst keine
 {cost_saved}€ Säumnisgebühr zahlen 🤑.
 
 Hier noch einige infos zu deinem Konto:
@@ -38,13 +45,4 @@ Karte gültig bis: {account_info['card_valid']}
 Angefallene Kosten: {account_info['fees']}
 
 bibli-o-mat over and out 🚀
-
-🎤🫳🏻
-""",
-        )
-        return mail
-
-    def send_mail(self, to_address: str, mediums: list, account_info: dict):
-        mail = self.render_mail(to_address, mediums, account_info)
-        self.client.send(mail)
-        print('Mail send to', to_address)
+"""

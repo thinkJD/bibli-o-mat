@@ -9,13 +9,13 @@ from rich import print
 from typing import List
 from .credential_helper import CredentialHelper
 from .metropol_library import MetropolLibrary
-from .send_mail import SendMail
+from .send_mail import SendNotification
 
 
 console = Console()
 app = typer.Typer()
 
-MAILTRAP_API_TOKEN = os.getenv('MAILTRAP_API_TOKEN', None)
+NTFY_URL = os.getenv('NTFY_URL', None)
 
 if not os.path.exists('data'):
     os.mkdir('data')
@@ -130,7 +130,7 @@ def list_due(user_name: str):
 
 @app.command()
 def renew(user_names: List[str]):
-    """Auto renew all due renewable media of all and send a info mail.
+    """Auto renew all due renewable media of all and send a ntfy notification.
 
     Args:
         user_name (str): Name of the user (the first parameter of add-user)
@@ -143,7 +143,12 @@ def renew(user_names: List[str]):
             console.print("No renewable media found.")
             continue
         renewed = lm.renew_media(renewable_media)
-        console.print("media renewed, sending mail...")
-        sm = SendMail(MAILTRAP_API_TOKEN)
-        sm.send_mail(user_mail, renewed, lm.get_account_info())
+        if NTFY_URL:
+            console.print("media renewed, sending notification...")
+            notification = SendNotification(NTFY_URL)
+            notification.send_notification(
+                user_name, renewed, lm.get_account_info())
+        else:
+            console.print(
+                "media renewed, NTFY_URL not set, skipping notification")
         console.print('Done')
