@@ -10,6 +10,8 @@ Drei Tage vor dem Fälligkeitsdatum (das ist ein Tag bevor die Bücherei sich me
 
 Da nicht jeder mit diesem Problem auch die Möglichkeit hat einen Rechner zu betreiben auf dem bibli-o-mat regelmäßig läuft, kann der bibli-o-mat mehrere Accounts gleichzeitig verwalten. So sind Freunde und Bekannte auch gleich mit dabei.
 
+![bibli-o-mat im Terminal](docs/screenshot.png)
+
 ## Was brauche ich dafür?
 * Einen Bibliotheksausweis bei einer der folgenden Büchereien:  
   https://metropol-mediensuche.de/libraries
