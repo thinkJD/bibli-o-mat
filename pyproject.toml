@@ -10,6 +10,7 @@ dependencies = [
     "typer>=0.15",
     "tinydb>=4.8",
     "rich>=13.7",
+    "mcp>=2.3",
 ]
 
 [project.scripts]

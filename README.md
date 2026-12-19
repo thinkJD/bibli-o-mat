@@ -15,6 +15,56 @@ Da nicht jeder mit diesem Problem auch die Möglichkeit hat einen Rechner zu bet
   https://metropol-mediensuche.de/libraries
 * Ein ntfy.sh Topic, dessen URL in der Umgebungsvariable `NTFY_URL` hinterlegt ist (z.B. `https://ntfy.sh/mein-topic`)
 
+## Installation
+
+Mit Nix:
+
+```console
+$ nix run github:thinkJD/bibli-o-mat -- --help
+```
+
+Mit uv:
+
+```console
+$ uv sync
+$ uv run bibli-o-mat --help
+```
+
+Mit Docker:
+
+```console
+$ docker run -v ./data:/usr/app/data ghcr.io/thinkjd/bibli-o-mat --help
+```
+
+# MCP
+
+`bibli-o-mat mcp` startet einen MCP Server auf stdio mit diesen Tools:
+
+* `list_users`: verwaltete Accounts (Name und Kartennummer)
+* `list_lent`, `list_renewable`, `list_due`: ausgeliehene, verlängerbare und fällige Medien eines Users
+* `get_account_info`: Gültigkeit der Karte und offene Gebühren
+* `renew`: verlängert alle fälligen Medien eines Users und schickt eine ntfy Nachricht, wenn `NTFY_URL` gesetzt ist
+
+User werden weiterhin über `bibli-o-mat add-user` angelegt, das Passwort läuft nie über das MCP.
+`BIBLI_O_MAT_DATA_DIR` legt fest, wo `db.json` liegt (Standard: `data` im aktuellen Verzeichnis).
+
+Beispiel `.mcp.json` für Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "bibli-o-mat": {
+      "command": "bibli-o-mat",
+      "args": ["mcp"],
+      "env": {
+        "BIBLI_O_MAT_DATA_DIR": "/pfad/zu/bibli-o-mat/data",
+        "NTFY_URL": "https://ntfy.sh/mein-topic"
+      }
+    }
+  }
+}
+```
+
 # CLI
 
 **Usage**:
@@ -36,6 +86,7 @@ $ [OPTIONS] COMMAND [ARGS]...
 * `list-lent`: List all lent media of a user.
 * `list-renewable`: List renewable media of a user.
 * `list-users`: list all bibli-o-mat users.
+* `mcp`: Run an MCP server on stdio exposing the library tools.
 * `renew`: Auto renew all due renewable media of all...
 
 ## `add-user`
@@ -167,3 +218,16 @@ $ renew [OPTIONS] USER_NAMES...
 
 * `--help`: Show this message and exit.
 
+## `mcp`
+
+Run an MCP server on stdio exposing the library tools.
+
+**Usage**:
+
+```console
+$ mcp [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.

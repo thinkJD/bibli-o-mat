@@ -5,6 +5,8 @@
 
 ### Features
 
+* Add MCP server (`bibli-o-mat mcp`) with tools to list users, lent, renewable and due media, account info, and to renew due media
+* Configure the data directory with `BIBLI_O_MAT_DATA_DIR`
 * Send renew notifications via ntfy.sh (`NTFY_URL`) instead of Mailtrap email
 * Migrate from Poetry to uv (PEP 621 `pyproject.toml`, hatchling build, `uv.lock`)
 * Add Nix flake package and dev shell based on nixpkgs `buildPythonApplication`
@@ -13,8 +15,14 @@
 ### Bug Fixes
 
 * **deps:** update requests to v2.34.2, typer to v0.29.5, tinydb to v4.9.0, rich to v15.0.0
+* **deps:** add mcp v2.4.0
 * **deps:** update pytest to v9.2.0, autopep8 to v2.3.2
 * **docker:** build on python 3.14 with uv
+
+
+### Documentation
+
+* Add installation (Nix, uv, Docker) and MCP sections to README
 
 ## [0.2.1](https://github.com/thinkJD/bibli-o-mat/compare/v0.2.0...v0.2.1) (2023-04-30)
 

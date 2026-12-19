@@ -19,8 +19,8 @@
           pyproject = true;
           src = self;
           build-system = [ python.pkgs.hatchling ];
-          dependencies = with python.pkgs; [ requests typer tinydb rich ];
-          pythonImportsCheck = [ "bibli_o_mat.send_mail" ];
+          dependencies = with python.pkgs; [ requests typer tinydb rich mcp ];
+          pythonImportsCheck = [ "bibli_o_mat.send_mail" "bibli_o_mat.mcp_server" ];
           meta.mainProgram = "bibli-o-mat";
         };
 

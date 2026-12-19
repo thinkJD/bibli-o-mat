@@ -10,6 +10,7 @@ from typing import List
 from .credential_helper import CredentialHelper
 from .metropol_library import MetropolLibrary
 from .send_mail import SendNotification
+from .mcp_server import build_server
 
 
 console = Console()
@@ -17,9 +18,9 @@ app = typer.Typer()
 
 NTFY_URL = os.getenv('NTFY_URL', None)
 
-if not os.path.exists('data'):
-    os.mkdir('data')
-db_path = os.path.join('data', 'db.json')
+data_dir = os.getenv('BIBLI_O_MAT_DATA_DIR', 'data')
+os.makedirs(data_dir, exist_ok=True)
+db_path = os.path.join(data_dir, 'db.json')
 
 ch = CredentialHelper(db_path)
 lm = None
@@ -152,3 +153,9 @@ def renew(user_names: List[str]):
             console.print(
                 "media renewed, NTFY_URL not set, skipping notification")
         console.print('Done')
+
+
+@app.command()
+def mcp():
+    """Run an MCP server on stdio exposing the library tools."""
+    build_server(ch, NTFY_URL).run('stdio')
