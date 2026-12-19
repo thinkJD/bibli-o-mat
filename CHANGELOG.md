@@ -23,6 +23,7 @@
 ### Documentation
 
 * Add installation (Nix, uv, Docker) and MCP sections to README
+* Add terminal screenshot to README
 
 ## [0.2.1](https://github.com/thinkJD/bibli-o-mat/compare/v0.2.0...v0.2.1) (2023-04-30)
 
