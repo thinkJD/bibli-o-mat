@@ -1,6 +1,6 @@
 [project]
 name = "bibli-o-mat"
-version = "0.3.0"
+version = "0.3.1"
 description = ""
 authors = [{ name = "thinkJD", email = "jd.georgens@gmail.com" }]
 readme = "README.md"

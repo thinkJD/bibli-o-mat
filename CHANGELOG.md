@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/thinkJD/bibli-o-mat/compare/v0.3.0...v0.3.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* refresh rejected library tokens and report library errors ([ded3277](https://github.com/thinkJD/bibli-o-mat/commit/ded3277d0d08c0480c883ddd79c3d63cb5192130))
+
 ## [0.3.0](https://github.com/thinkJD/bibli-o-mat/compare/v0.2.1...v0.3.0) (2026-12-19)
 
 
