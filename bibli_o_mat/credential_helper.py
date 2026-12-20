@@ -1,6 +1,7 @@
-import requests
 import time
 from tinydb import TinyDB, Query
+
+from .library_api import LibraryError, call_library
 
 
 class CredentialHelper():
@@ -8,24 +9,22 @@ class CredentialHelper():
         self.db = TinyDB(db_path).table('credentials')
 
     def get_token(self, card_number: str, password: str, lib_id: int = 8726):
-        try:
-            r_url = 'https://metropol-mediensuche.de/services/de/metropolcard/auth/login'
-            r_body = {"libraryId": lib_id,
-                      "userId": card_number, "password": password}
-            r = requests.post(r_url, json=r_body)
-        except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
-        except Exception as err:
-            print(f'Other error occurred: {err}')
-        return r.json()['token']
+        response = call_library('POST', 'auth/login', json={
+            "libraryId": lib_id, "userId": card_number, "password": password})
+        if not response.get('success', True) or not response.get('token'):
+            raise LibraryError(
+                f"library login for card {card_number} failed: "
+                f"{response.get('error') or 'no token in the answer'}")
+        return response['token']
 
-    def refresh_token(self, user_id: str):
+    def refresh_token(self, user_id: str) -> str:
         cred = Query()
         result = self.db.search(cred.id == user_id)
         token = self.get_token(card_number=user_id,
                                password=result[0]['password'])
         self.db.update({'token': token, 'last_refresh': str(
             time.time())}, cred.id == user_id)
+        return token
 
     def get_user_id_by_name(self, name: str):
         cred = Query()

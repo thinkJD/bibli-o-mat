@@ -36,7 +36,8 @@ def setup(user_name: str):
     user_id = ch.get_user_id_by_name(user_name)
     credentials = ch.get_credentials(user_id)
     user_mail = credentials['mail']
-    lm = MetropolLibrary(credentials['id'], credentials['token'])
+    lm = MetropolLibrary(credentials['id'], credentials['token'],
+                         refresh_token=lambda: ch.refresh_token(user_id))
 
 
 @app.command()

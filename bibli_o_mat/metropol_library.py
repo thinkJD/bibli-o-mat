@@ -1,32 +1,26 @@
-import requests
-import json
+from collections.abc import Callable
 from datetime import datetime
+
+from .library_api import TokenRejected, call_library
 
 
 class MetropolLibrary():
     # library_id 8726 is the library id for the Metropol Library Mannheim
-    def __init__(self, user_id: str, access_token, library_id: int = 8726):
+    def __init__(self, user_id: str, access_token: str,
+                 refresh_token: Callable[[], str] | None = None,
+                 library_id: int = 8726):
         self.library_id = library_id
-        self.info_url = "https://metropol-mediensuche.de/services/de/metropolcard/account/info"
-        self.renew_url = "https://metropol-mediensuche.de/services/de/metropolcard/prolong"
-        self.request_headers = {'Authorization': f'Bearer {access_token}'}
+        self.access_token = access_token
+        self.refresh_token = refresh_token
 
     def get_lent_media(self):
-        try:
-            r = requests.get(self.info_url, headers=self.request_headers)
-        except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
-        return r.json()['lent']
+        return self._call('GET', 'account/info')['lent']
 
     def get_account_info(self):
-        try:
-            r = requests.get(self.info_url, headers=self.request_headers)
-            account_info = {
-                'card_valid': r.json()['validUntil'],
-                'fees': r.json()['pendingFees']}
-        except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
-        return account_info
+        account_info = self._call('GET', 'account/info')
+        return {
+            'card_valid': account_info['validUntil'],
+            'fees': account_info['pendingFees']}
 
     def get_renewable_media(self):
         lent_media = self.get_lent_media()
@@ -64,19 +58,21 @@ class MetropolLibrary():
             request_data = {'libraryId': self.library_id,
                             'recordId': media['prolongData'],
                             'steps': [{"actionId": 0}]}
-            response = requests.post(
-                self.renew_url,
-                headers=self.request_headers,
-                json=request_data)
-            new_deadline = response.json()['details'][2]['text']
+            response = self._call('POST', 'prolong', json=request_data)
+            new_deadline = response['details'][2]['text']
             # confirm request
             request_data['steps'].append({"actionId": 2})  # actionId 2 "ok"
-            response = requests.post(
-                self.renew_url,
-                headers=self.request_headers,
-                json=request_data)
-            if response.status_code == 200:
-                media['deadline'] = new_deadline
-                renewed_media.append(media)
-                print(f"Renewed {media['title']}")
+            self._call('POST', 'prolong', json=request_data)
+            media['deadline'] = new_deadline
+            renewed_media.append(media)
+            print(f"Renewed {media['title']}")
         return renewed_media
+
+    def _call(self, method: str, path: str, **kwargs) -> dict:
+        try:
+            return call_library(method, path, token=self.access_token, **kwargs)
+        except TokenRejected:
+            if self.refresh_token is None:
+                raise
+            self.access_token = self.refresh_token()
+            return call_library(method, path, token=self.access_token, **kwargs)

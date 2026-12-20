@@ -7,6 +7,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from .credential_helper import CredentialHelper
+from .library_api import LibraryError
 from .metropol_library import MetropolLibrary
 from .send_mail import SendNotification
 
@@ -53,28 +54,28 @@ def build_server(
     @server.tool(title="List lent media", annotations=read_only)
     def list_lent(user: str) -> list[Medium]:
         """List all media a user has lent, with due date and whether each can be renewed."""
-        with _stdout_to_stderr():
+        with _library_call():
             return [_to_medium(medium) for medium in _library(
                 credential_helper, user).get_lent_media()]
 
     @server.tool(title="List renewable media", annotations=read_only)
     def list_renewable(user: str) -> list[Medium]:
         """List the media of a user that can still be renewed."""
-        with _stdout_to_stderr():
+        with _library_call():
             return [_to_medium(medium) for medium in _library(
                 credential_helper, user).get_renewable_media()]
 
     @server.tool(title="List due media", annotations=read_only)
     def list_due(user: str) -> list[Medium]:
         """List the media of a user that are due within three days."""
-        with _stdout_to_stderr():
+        with _library_call():
             return [_to_medium(medium) for medium in _library(
                 credential_helper, user).get_due_media()]
 
     @server.tool(title="Get account info", annotations=read_only)
     def get_account_info(user: str) -> AccountInfo:
         """Get the card expiry date and pending fees of a user."""
-        with _stdout_to_stderr():
+        with _library_call():
             account_info = _library(credential_helper, user).get_account_info()
             return AccountInfo(
                 card_valid=str(account_info['card_valid']),
@@ -85,7 +86,7 @@ def build_server(
         idempotent_hint=True, open_world_hint=True))
     def renew(user: str) -> RenewResult:
         """Renew all media of a user that are due within three days and send an ntfy notification if NTFY_URL is set."""
-        with _stdout_to_stderr():
+        with _library_call():
             library = _library(credential_helper, user)
             due_media = library.get_due_media()
             if not due_media:
@@ -110,7 +111,9 @@ def _library(
     if user_id is None:
         raise ToolError(f"unknown user {user!r}, call list_users")
     credentials = credential_helper.get_credentials(user_id)
-    return MetropolLibrary(credentials['id'], credentials['token'])
+    return MetropolLibrary(
+        credentials['id'], credentials['token'],
+        refresh_token=lambda: credential_helper.refresh_token(user_id))
 
 
 def _to_medium(medium: dict) -> Medium:
@@ -122,5 +125,10 @@ def _to_medium(medium: dict) -> Medium:
         renewable=bool(medium.get('renewable')))
 
 
-def _stdout_to_stderr():
-    return contextlib.redirect_stdout(sys.stderr)
+@contextlib.contextmanager
+def _library_call():
+    with contextlib.redirect_stdout(sys.stderr):
+        try:
+            yield
+        except LibraryError as err:
+            raise ToolError(str(err)) from err
